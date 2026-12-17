@@ -259,8 +259,9 @@ export function normalizeRewritePathname(
 
 		if (isBasePathRequest) {
 			pathname = '/';
-		} else if (urlPathname.startsWith(base)) {
-			// For non-root paths under the base
+		} else if (urlPathname.startsWith(appendForwardSlash(base))) {
+			// For non-root paths under the base. Match at a path-segment boundary, so that with
+			// `base: '/docs'` a target like `/docsify` is not treated as being under the base.
 			pathname = shouldAppendSlash
 				? appendForwardSlash(urlPathname)
 				: removeTrailingForwardSlash(urlPathname);

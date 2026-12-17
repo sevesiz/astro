@@ -67,6 +67,32 @@ describe('normalizeRewritePathname', () => {
 		});
 	});
 
+	describe('with base path without trailing slash', () => {
+		it('strips base from pathname', () => {
+			const result = normalizeRewritePathname('/docs/about', '/docs', 'never', 'directory');
+			assert.equal(result.pathname, '/about');
+			assert.equal(result.resolvedUrlPathname, '/docs/about');
+		});
+
+		it('does not strip the base from a sibling path that only shares a prefix', () => {
+			const result = normalizeRewritePathname('/docsify', '/docs', 'never', 'directory');
+			assert.equal(result.pathname, '/docsify');
+			assert.equal(result.resolvedUrlPathname, '/docs/docsify');
+		});
+
+		it('does not strip the base from a nested sibling path', () => {
+			const result = normalizeRewritePathname('/docs-old/intro', '/docs', 'never', 'directory');
+			assert.equal(result.pathname, '/docs-old/intro');
+			assert.equal(result.resolvedUrlPathname, '/docs/docs-old/intro');
+		});
+
+		it('does not strip the base from a sibling path with trailingSlash ignore', () => {
+			const result = normalizeRewritePathname('/docsify', '/docs', 'ignore', 'directory');
+			assert.equal(result.pathname, '/docsify');
+			assert.equal(result.resolvedUrlPathname, '/docs/docsify');
+		});
+	});
+
 	describe('trailingSlash: always (directory format)', () => {
 		it('does not modify pathname when no base (trailing slash only applies during base stripping)', () => {
 			// Without a base, the function doesn't touch trailing slashes in pathname
